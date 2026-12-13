@@ -9,7 +9,9 @@
 export const SCHEMA_VERSION = 1
 export const MAX_BODY_LENGTH = 240
 export const MAX_NAME_LENGTH = 24
+export const MAX_PHOTO_LENGTH = 1_000_000
 export const SHARE_PREFIX = 'letter='
+const PHOTO_DATA_URL_PATTERN = /^data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i
 
 /** 合法字段与基础类型校验，防止脏数据渲染出未预期结构。 */
 export function validateLetter(input) {
@@ -24,9 +26,17 @@ export function validateLetter(input) {
   const body = typeof input.body === 'string' ? input.body : ''
   const leaf = typeof input.leaf === 'string' ? input.leaf : 'ginkgo'
   const createdAt = Number.isFinite(input.createdAt) ? input.createdAt : Date.now()
-  if (!to.trim() && !from.trim() && !body.trim()) {
+  const photo =
+    typeof input.photo === 'string' &&
+    input.photo.length <= MAX_PHOTO_LENGTH &&
+    PHOTO_DATA_URL_PATTERN.test(input.photo)
+      ? input.photo
+      : undefined
+
+  if (!to.trim() && !from.trim() && !body.trim() && !photo) {
     return { ok: false, reason: 'empty-letter' }
   }
+
   const letter = {
     v: SCHEMA_VERSION,
     to: to.slice(0, MAX_NAME_LENGTH),
@@ -35,6 +45,7 @@ export function validateLetter(input) {
     leaf,
     createdAt
   }
+  if (photo) letter.photo = photo
   return { ok: true, letter }
 }
 
