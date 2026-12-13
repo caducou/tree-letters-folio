@@ -23,9 +23,11 @@ export default function SharedLetter({ result, reducedMotion = false }) {
     return () => clearTimeout(timer)
   }, [result.ok, reducedMotion])
 
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/'
+
   const handleGoHome = (event) => {
     event.preventDefault()
-    window.history.replaceState(null, '', window.location.pathname)
+    window.history.replaceState(null, '', pathname)
     window.location.reload()
   }
 
@@ -39,7 +41,7 @@ export default function SharedLetter({ result, reducedMotion = false }) {
           </span>
           <h2>这封信没能展开</h2>
           <p>{REASON_TEXT[result.reason] || '未知原因：信件无法还原。'}</p>
-          <a className="btn btn--primary" href={window.location.pathname} onClick={handleGoHome}>
+          <a className="btn btn--primary" href={pathname} onClick={handleGoHome}>
             回去写一封新信
           </a>
         </div>
