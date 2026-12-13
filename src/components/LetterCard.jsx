@@ -8,6 +8,7 @@ import LeafSvg from './LeafSvg.jsx'
  */
 export default function LetterCard({
   letter,
+  photo,
   flipped,
   onFlip,
   tilt = true,
@@ -17,6 +18,7 @@ export default function LetterCard({
   const stageRef = useRef(null)
   const [tiltStyle, setTiltStyle] = useState({})
   const leaf = getLeafById(letter.leaf)
+  const photoSrc = photo || letter.photo
 
   const handlePointerMove = (event) => {
     if (!tilt || reducedMotion || !stageRef.current) return
@@ -45,7 +47,7 @@ export default function LetterCard({
       onPointerMove={handlePointerMove}
       onPointerLeave={resetTilt}
     >
-      <div style={tiltStyle}>
+      <div className="card-tilt" style={tiltStyle}>
         <div
           className={`card-inner${flipped ? ' card-inner--flipped' : ''}`}
           role="button"
@@ -67,6 +69,9 @@ export default function LetterCard({
             <header className="letter-back__head">
               <span className="letter-back__to">致：{letter.to || '未知的收信人'}</span>
             </header>
+            {photoSrc ? (
+              <img className="letter-back__photo" src={photoSrc} alt="信件附带的照片" />
+            ) : null}
             <div className="letter-back__body">{letter.body || '（正文为空）'}</div>
             <footer className="letter-back__from">—— {letter.from || '未署名'}</footer>
           </section>
