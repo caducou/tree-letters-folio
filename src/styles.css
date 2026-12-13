@@ -374,6 +374,9 @@ button {
 
 /* ============ 3D 卡片 ============ */
 .card-stage {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
   perspective: 1300px;
   min-height: 420px;
   display: flex;
@@ -381,9 +384,15 @@ button {
   justify-content: center;
 }
 
+.card-tilt {
+  width: 100%;
+  max-width: 380px;
+}
+
 .card-inner {
   position: relative;
-  width: min(100%, 380px);
+  width: 100%;
+  max-width: 380px;
   aspect-ratio: 3 / 4;
   transform-style: preserve-3d;
   transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -463,6 +472,15 @@ button {
   color: var(--ink-soft);
 }
 
+.letter-back__photo {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  display: block;
+}
+
 .card-actions {
   display: flex;
   flex-wrap: wrap;
@@ -483,7 +501,8 @@ button {
 }
 
 .share-panel__url input {
-  flex: 1;
+  flex: 1 1 0;
+  width: 100%;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -491,6 +510,9 @@ button {
   background: #fff;
   font-size: 13px;
   color: var(--ink-soft);
+  white-space: nowrap;
+  overflow-x: auto;
+  text-overflow: clip;
 }
 
 .quota-note {
@@ -501,17 +523,26 @@ button {
 
 /* ============ 收信视图 ============ */
 .received {
-  flex: 1;
+  width: 100%;
+  min-height: 100dvh;
+  padding: calc(20px + var(--space-safe-top)) 16px calc(28px + var(--space-safe-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 20px;
   text-align: center;
 }
 
 .received .card-stage {
   min-height: 380px;
+}
+
+@media (min-width: 821px) {
+  .received {
+    justify-content: center;
+    padding: calc(32px + var(--space-safe-top)) 20px calc(36px + var(--space-safe-bottom));
+  }
 }
 
 .empty-state {
@@ -554,6 +585,36 @@ button {
   }
 }
 
+@media (max-width: 560px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .topbar__hint {
+    width: 100%;
+  }
+
+  .share-panel__url {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .share-panel__url input {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .share-panel__url .btn {
+    width: 100%;
+    min-width: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 480px) {
   .app {
     padding: calc(16px + var(--space-safe-top)) 14px calc(20px + var(--space-safe-bottom));
@@ -574,6 +635,10 @@ button {
 
   .form-actions .btn {
     flex: 1;
+    padding-left: 14px;
+    padding-right: 14px;
+    font-size: 14px;
+    white-space: nowrap;
   }
 
   .card-inner {
