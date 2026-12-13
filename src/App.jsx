@@ -243,7 +243,15 @@ export default function App() {
                       分享链接
                     </h2>
                     <div className="share-panel__url">
-                      <input readOnly value={shareUrl} aria-label="分享链接" onFocus={(e) => e.target.select()} />
+                      <input
+                        readOnly
+                        value={shareUrl}
+                        title={shareUrl}
+                        aria-label="分享链接"
+                        autoComplete="off"
+                        spellCheck={false}
+                        onFocus={(e) => e.target.select()}
+                      />
                       <button type="button" className="btn btn--ghost" onClick={handleCopy}>
                         {copied ? '已复制' : '复制链接'}
                       </button>
@@ -267,6 +275,7 @@ export default function App() {
 
             <LetterCard
               letter={letter}
+              photo={photo}
               flipped={flipped}
               onFlip={stage === 'preview' ? () => setFlipped((f) => !f) : undefined}
               reducedMotion={reducedMotion}
