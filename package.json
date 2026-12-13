@@ -1,0 +1,21 @@
+{
+  "name": "tree-letters-folio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "原创纯前端「树叶藏信」Demo：落叶选叶、写信预览、URL hash 分享。",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --host 127.0.0.1",
+    "test": "node scripts/test-share.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
