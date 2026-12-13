@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173 --host 127.0.0.1",
-    "test": "node scripts/test-share.mjs"
+    "test": "node scripts/test-share.mjs && node scripts/test-components.mjs && node scripts/test-layout.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
