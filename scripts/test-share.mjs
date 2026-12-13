@@ -85,6 +85,57 @@ assert.equal(reDecoded.to.length, 24)
 assert.equal(reDecoded.body.length, 240)
 console.log('✓ 超长字段被正确截断')
 
+// 7b. 缺省字段、可选照片与长分享链接
+const partialLetter = decodeLetter(rawEncode({ v: 1, body: '只有正文的信' }))
+assert.equal(partialLetter.ok, true, '缺少收信人/寄信人时应使用空字符串默认值')
+assert.equal(partialLetter.letter.to, '')
+assert.equal(partialLetter.letter.from, '')
+assert.equal(partialLetter.letter.leaf, 'ginkgo')
+assert.equal(typeof partialLetter.letter.createdAt, 'number')
+console.log('✓ 缺失字段使用安全默认值')
+
+const photoDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+const withPhoto = decodeLetter(rawEncode({ v: 1, to: '小夏', body: '看照片', photo: photoDataUrl }))
+assert.equal(withPhoto.ok, true)
+assert.equal(withPhoto.letter.photo, photoDataUrl)
+console.log('✓ 合法照片字段可随分享数据解码')
+
+const externalPhoto = decodeLetter(rawEncode({ v: 1, to: '小夏', body: '看照片', photo: 'https://example.com/a.png' }))
+assert.equal(externalPhoto.ok, true)
+assert.equal('photo' in externalPhoto.letter, false, '非内嵌 data URL 照片不应进入渲染数据')
+
+const oversizedPhoto = 'data:image/png;base64,' + 'A'.repeat(1_000_001)
+const rejectedPhoto = decodeLetter(rawEncode({ v: 1, to: '小夏', body: '看照片', photo: oversizedPhoto }))
+assert.equal(rejectedPhoto.ok, true)
+assert.equal('photo' in rejectedPhoto.letter, false, '超长照片字段应被剥离而不是导致整封信失败')
+
+const photoOnly = decodeLetter(rawEncode({ v: 1, photo: photoDataUrl }))
+assert.equal(photoOnly.ok, true, '只有照片的信件不应被误判为空信')
+
+const invalidPhotoOnly = decodeLetter(rawEncode({ v: 1, photo: 'not-a-data-url' }))
+assert.equal(invalidPhotoOnly.ok, false)
+assert.equal(invalidPhotoOnly.reason, 'empty-letter')
+console.log('✓ 非法照片字段被安全剥离')
+
+const longShareLetter = {
+  v: 1,
+  to: '收'.repeat(24),
+  from: '寄'.repeat(24),
+  body: '字'.repeat(240),
+  leaf: 'maple',
+  createdAt: 1
+}
+const longEncoded = encodeLetter(longShareLetter)
+const longUrl = buildShareUrl(longEncoded, {
+  origin: 'https://example.com',
+  pathname: '/tree-letters-folio/'
+})
+assert.match(longUrl, /^https:\/\/example\.com\/tree-letters-folio\/#letter=/)
+assert.ok(longUrl.length > 600, '长正文应生成可解析的长链接')
+assert.equal(extractEncodedFromHash(longUrl.slice(longUrl.indexOf('#'))), longEncoded)
+assert.deepEqual(decodeLetter(longEncoded).letter, longShareLetter)
+console.log('✓ 长文本与长分享链接可完整往返')
+
 // 8. localStorage 额度（用伪存储对象替代）
 function fakeStorage() {
   const map = new Map()
